@@ -1,3 +1,5 @@
+import { getAssetPath } from "@/lib/utils";
+
 export interface ContributionDay {
   date: string;
   count: number;
@@ -7,6 +9,8 @@ export interface ContributionDay {
 export interface GithubContributionsData {
   total: number;
   contributions: ContributionDay[];
+  fetchedAt: string;
+  isLive: boolean;
 }
 
 export interface GithubStats {
@@ -16,60 +20,74 @@ export interface GithubStats {
   following: number;
 }
 
-import { getAssetPath } from "@/lib/utils";
+export async function fetchGithubContributions(
+  username: string = "SaiAmirthesh"
+): Promise<GithubContributionsData> {
+  const bust = Date.now();
+  // Query live CORS-enabled contribution API directly first so static GitHub Pages builds
+  // always receive real-time daily data on every request; fallback to /api/github.
+  const endpoints = [
+    `https://github-contributions-api.jogruber.de/v4/${username}?y=last&_t=${bust}`,
+    getAssetPath("/api/github"),
+  ];
 
-export async function fetchGithubContributions(username: string = "SaiAmirthesh"): Promise<GithubContributionsData> {
-  try {
-    // 1. Try local API proxy route first, then direct public API
-    const endpoints = [
-      getAssetPath("/api/github"),
-      `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
-    ];
-
-    for (const url of endpoints) {
-      try {
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.contributions)) {
-            return {
-              total: data.total?.lastYear || data.contributions.reduce((acc: number, c: any) => acc + (c.count || 0), 0) || 428,
-              contributions: data.contributions,
-            };
-          }
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.contributions)) {
+          const total =
+            data.total?.lastYear ??
+            data.contributions.reduce(
+              (acc: number, c: { count?: number }) => acc + (c.count || 0),
+              0
+            );
+          return {
+            total,
+            contributions: data.contributions,
+            fetchedAt: new Date().toISOString(),
+            isLive: true,
+          };
         }
-      } catch {
-        // try next
       }
+    } catch {
+      // try next endpoint
     }
-  } catch (err) {
-    console.error("Failed to fetch real GitHub heatmap:", err);
   }
 
-  // Fallback if network is offline
   return {
-    total: 428,
+    total: 0,
     contributions: [],
+    fetchedAt: new Date().toISOString(),
+    isLive: false,
   };
 }
 
-export async function fetchGithubStats(username: string = "SaiAmirthesh"): Promise<GithubStats> {
+export async function fetchGithubStats(
+  username: string = "SaiAmirthesh"
+): Promise<GithubStats> {
   try {
-    const userRes = await fetch(`https://api.github.com/users/${username}`);
-    const userData = userRes.ok ? await userRes.json() : null;
-
-    return {
-      totalContributions: 428,
-      publicRepos: userData?.public_repos || 27,
-      followers: userData?.followers || 15,
-      following: userData?.following || 10,
-    };
+    const userRes = await fetch(`https://api.github.com/users/${username}`, {
+      cache: "no-store",
+    });
+    if (userRes.ok) {
+      const userData = await userRes.json();
+      return {
+        totalContributions: 0,
+        publicRepos: userData?.public_repos ?? 27,
+        followers: userData?.followers ?? 15,
+        following: userData?.following ?? 10,
+      };
+    }
   } catch {
-    return {
-      totalContributions: 428,
-      publicRepos: 27,
-      followers: 15,
-      following: 10,
-    };
+    // fallback below
   }
+
+  return {
+    totalContributions: 0,
+    publicRepos: 27,
+    followers: 15,
+    following: 10,
+  };
 }

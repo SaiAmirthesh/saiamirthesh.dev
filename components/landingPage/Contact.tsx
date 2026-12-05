@@ -2,156 +2,212 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, Download, Check, Copy, ExternalLink, Code2 } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
-import myLogo from "@/public/MyLogo.png";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { bioData } from "@/data/bio";
 import { getAssetPath } from "@/lib/utils";
 
 export default function Contact() {
-    const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(false);
 
-    const copyEmail = () => {
-        navigator.clipboard.writeText(bioData.links.email);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    };
+  const copyEmail = () => {
+    navigator.clipboard.writeText(bioData.links.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
-    return (
-        <footer id="contact" className="bg-[#050505] pt-28 pb-12 px-6 md:px-12 border-t border-white/5 relative overflow-hidden">
-            {/* Bottom glow */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[300px] bg-primary/10 blur-[160px] pointer-events-none rounded-full" />
-
-            <div className="max-w-6xl mx-auto relative z-10">
-                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center border-b border-white/10 pb-16 mb-12 gap-12">
-                    {/* Left CTA */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-50px" }}
-                        transition={{ duration: 0.7 }}
-                        className="max-w-2xl"
-                    >
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-primary text-xs uppercase tracking-widest font-semibold mb-4">
-                            <Mail className="w-3.5 h-3.5" />
-                            Get In Touch
-                        </div>
-                        <h2 className="text-4xl md:text-6xl font-bold tracking-tighter text-white/90 mb-4 drop-shadow-xl">
-                            Let&apos;s connect & build.
-                        </h2>
-                        <p className="text-base md:text-lg text-white/60 font-light mb-8 leading-relaxed">
-                            Interested in discussing software engineering, backend architectures, distributed systems, or collaboration opportunities? Feel free to reach out.
-                        </p>
-
-                        {/* Action buttons */}
-                        <div className="flex flex-wrap items-center gap-4">
-                            <a
-                                href={`mailto:${bioData.links.email}`}
-                                className="px-6 py-3.5 bg-primary text-black hover:bg-primary/90 font-semibold text-sm rounded-full transition-all duration-200 shadow-[0_0_20px_rgba(103,232,249,0.3)] hover:shadow-[0_0_30px_rgba(103,232,249,0.5)] flex items-center gap-2"
-                            >
-                                <Mail className="w-4 h-4" />
-                                Send an Email
-                            </a>
-
-                            <button
-                                onClick={copyEmail}
-                                className="px-5 py-3.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-medium rounded-full transition-all duration-200 flex items-center gap-2"
-                            >
-                                {copied ? (
-                                    <>
-                                        <Check className="w-4 h-4 text-cyan-400" />
-                                        <span className="text-cyan-400">Email Copied!</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Copy className="w-4 h-4 text-white/70" />
-                                        <span>Copy Email</span>
-                                    </>
-                                )}
-                            </button>
-
-                            <a
-                                href={getAssetPath("/Sai_Resume.pdf")}
-                                download="Sai_Amirthesh_Resume.pdf"
-                                className="px-5 py-3.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-medium rounded-full transition-all duration-200 flex items-center gap-2"
-                            >
-                                <Download className="w-4 h-4 text-primary" />
-                                <span>Download Resume</span>
-                            </a>
-                        </div>
-                    </motion.div>
-
-                    {/* Right: Branding & Social Icons */}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true, margin: "-50px" }}
-                        transition={{ duration: 0.7, delay: 0.2 }}
-                        className="flex flex-col items-start lg:items-end gap-6"
-                    >
-                        <Link href="/" className="flex items-center gap-2.5 group">
-                            <div className="relative w-9 h-9 rounded-full overflow-hidden border border-primary/40 group-hover:border-primary/80 transition-all duration-300 shadow-[0_0_15px_rgba(103,232,249,0.25)] group-hover:shadow-[0_0_22px_rgba(103,232,249,0.5)] group-hover:scale-105 bg-black flex items-center justify-center">
-                                <Image
-                                    src={myLogo}
-                                    alt="Sai Amirthesh Logo"
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-                            <span className="text-2xl font-bold tracking-tight text-white/90 group-hover:text-white transition-colors">
-                                Sai<span className="text-primary drop-shadow-[0_0_15px_rgba(103,232,249,0.7)]">Amirthesh</span>
-                            </span>
-                        </Link>
-
-                        <div className="flex items-center gap-3">
-                            <a
-                                href={bioData.links.github}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-3 bg-white/5 hover:bg-primary/20 text-white/70 hover:text-primary rounded-xl border border-white/10 hover:border-primary/40 transition-all duration-200"
-                                aria-label="GitHub Profile"
-                            >
-                                <Github className="w-5 h-5" />
-                            </a>
-                            <a
-                                href={bioData.links.linkedin}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-3 bg-white/5 hover:bg-sky-500/20 text-white/70 hover:text-sky-400 rounded-xl border border-white/10 hover:border-sky-500/40 transition-all duration-200"
-                                aria-label="LinkedIn Profile"
-                            >
-                                <Linkedin className="w-5 h-5" />
-                            </a>
-                            <a
-                                href={bioData.links.leetcode}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-3 bg-white/5 hover:bg-amber-500/20 text-white/70 hover:text-amber-400 rounded-xl border border-white/10 hover:border-amber-500/40 transition-all duration-200"
-                                aria-label="LeetCode Profile"
-                            >
-                                <Code2 className="w-5 h-5" />
-                            </a>
-                        </div>
-                    </motion.div>
-                </div>
-
-                {/* Bottom Bar */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.7, delay: 0.4 }}
-                    className="flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-white/40 font-light"
-                >
-                    <p>© {new Date().getFullYear()} Sai Amirthesh. Designed & Engineered with precision.</p>
-                    <div className="flex items-center gap-6">
-                        <a href="#about" className="hover:text-white transition-colors">About</a>
-                        <a href="#projects" className="hover:text-white transition-colors">Projects</a>
-                        <a href="#experience" className="hover:text-white transition-colors">Experience</a>
-                        <a href={getAssetPath("/Sai_Resume.pdf")} download="Sai_Amirthesh_Resume.pdf" className="hover:text-primary transition-colors">Resume</a>
-                    </div>
-                </motion.div>
-            </div>
-        </footer>
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${name || "Visitor"}`
     );
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\n\n${message}`
+    );
+    window.location.href = `mailto:${bioData.links.email}?subject=${subject}&body=${body}`;
+    setSent(true);
+    setTimeout(() => setSent(false), 3000);
+  };
+
+  return (
+    <footer
+      id="contact"
+      className="bg-[#060606] pt-28 pb-12 px-6 md:px-12 border-t border-white/[0.06]"
+    >
+      <div className="max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 pb-20 border-b border-white/[0.08]">
+          {/* Left: Minimal Contact Info (mirroring template bottom panel) */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.6 }}
+            className="lg:col-span-5 flex flex-col justify-between space-y-10"
+          >
+            <div>
+              <span className="text-[11px] font-mono tracking-[0.28em] text-white/40 uppercase block mb-3">
+                06 / Contact
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+                CONTACT
+              </h2>
+              <p className="text-sm text-white/55 font-light leading-relaxed max-w-sm">
+                Open to software engineering roles, backend &amp; AI systems
+                collaboration, and technical conversations.
+              </p>
+            </div>
+
+            <div className="space-y-6 text-sm">
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-white/35 block mb-1">
+                  Location
+                </span>
+                <p className="text-white/80 font-light">{bioData.location}</p>
+              </div>
+
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-white/35 block mb-1">
+                  E-Mail
+                </span>
+                <div className="flex items-center gap-3">
+                  <a
+                    href={`mailto:${bioData.links.email}`}
+                    className="text-white/85 hover:text-white transition-colors"
+                  >
+                    {bioData.links.email}
+                  </a>
+                  <button
+                    onClick={copyEmail}
+                    aria-label="Copy email address"
+                    className="text-white/40 hover:text-white transition-colors"
+                  >
+                    {copied ? (
+                      <Check className="w-3.5 h-3.5 text-[#1DB954]" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-5 pt-2 text-xs font-mono uppercase tracking-[0.18em]">
+                <a
+                  href={bioData.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/50 hover:text-white inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </a>
+                <a
+                  href={bioData.links.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/50 hover:text-white inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </a>
+                <a
+                  href={bioData.links.leetcode}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/50 hover:text-white inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>LeetCode</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </a>
+                <a
+                  href={getAssetPath("/Sai_Resume.pdf")}
+                  download="Sai_Amirthesh_Resume.pdf"
+                  className="text-white/50 hover:text-white inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>Resume</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right: Minimalist Contact Form Card (mirroring template right panel) */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="lg:col-span-7 bg-[#0a0a0a] border border-white/[0.08] p-7 sm:p-10"
+          >
+            <h3 className="font-display text-lg font-bold tracking-wider uppercase text-white mb-8">
+              Contact Form
+            </h3>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your Name"
+                  className="w-full bg-transparent border-b border-white/15 focus:border-white py-3 text-sm text-white placeholder:text-white/30 focus:outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Your E-Mail"
+                  className="w-full bg-transparent border-b border-white/15 focus:border-white py-3 text-sm text-white placeholder:text-white/30 focus:outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <textarea
+                  rows={3}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Message"
+                  className="w-full bg-transparent border-b border-white/15 focus:border-white py-3 text-sm text-white placeholder:text-white/30 focus:outline-none transition-colors resize-none"
+                />
+              </div>
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  className="w-full sm:w-auto px-8 py-3 bg-[#141414] hover:bg-white text-white hover:text-black border border-white/20 hover:border-white text-xs font-mono tracking-[0.22em] uppercase transition-all duration-200"
+                >
+                  {sent ? "Opening Mail Client..." : "Send Message"}
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+
+        {/* Bottom Copyright */}
+        <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] font-mono text-white/35">
+          <p>© {new Date().getFullYear()} Sai Amirthesh</p>
+          <div className="flex items-center gap-6 uppercase tracking-[0.18em] text-[10px]">
+            <a href="#academics" className="hover:text-white transition-colors">
+              Academics
+            </a>
+            <a href="#internships" className="hover:text-white transition-colors">
+              Internships
+            </a>
+            <a href="#projects" className="hover:text-white transition-colors">
+              Projects
+            </a>
+            <a href="#skills" className="hover:text-white transition-colors">
+              Skills
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
 }

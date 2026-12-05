@@ -8,6 +8,12 @@ export async function GET() {
       query getUserProfile($username: String!) {
         matchedUser(username: $username) {
           username
+          userCalendar {
+            activeYears
+            streak
+            totalActiveDays
+            submissionCalendar
+          }
           submitStats: submitStatsGlobal {
             acSubmissionNum {
               difficulty
@@ -33,14 +39,15 @@ export async function GET() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Referer": "https://leetcode.com/SaiAmirthesh/",
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        Referer: "https://leetcode.com/SaiAmirthesh/",
       },
       body: JSON.stringify({
         query,
         variables: { username: "SaiAmirthesh" },
       }),
-      next: { revalidate: 3600 },
+      cache: "no-store",
     });
 
     if (!res.ok) {
@@ -49,7 +56,9 @@ export async function GET() {
 
     const data = await res.json();
     return NextResponse.json(data);
-  } catch (error: any) {
-    return NextResponse.json({ error: error?.message || "Failed to fetch LeetCode data" }, { status: 500 });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch LeetCode data";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

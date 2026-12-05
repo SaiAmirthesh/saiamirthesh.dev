@@ -103,8 +103,6 @@ export default function IbuiltthisScroll() {
 
                 let drawWidth: number;
                 let drawHeight: number;
-                let offsetX: number;
-                let offsetY: number;
 
                 if (isMobile) {
                     // Mobile Cover
@@ -126,8 +124,8 @@ export default function IbuiltthisScroll() {
                     }
                 }
 
-                offsetX = (canvas.width - drawWidth) / 2;
-                offsetY = (canvas.height - drawHeight) / 2;
+                const offsetX = (canvas.width - drawWidth) / 2;
+                const offsetY = (canvas.height - drawHeight) / 2;
 
                 ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
             }

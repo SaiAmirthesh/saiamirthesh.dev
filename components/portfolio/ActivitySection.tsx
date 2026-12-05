@@ -1,350 +1,460 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Github, Linkedin, ExternalLink, Flame, Radio, Code2, CheckCircle2, ArrowUpRight } from "lucide-react";
-import { fetchGithubContributions, fetchGithubStats, ContributionDay, GithubStats } from "@/services/githubService";
-import { fetchLeetCodeProfile, LeetCodeProfileData } from "@/services/leetcodeService";
+import { Github, Code2, RefreshCw, ExternalLink } from "lucide-react";
+import {
+  fetchGithubContributions,
+  fetchGithubStats,
+  ContributionDay,
+  GithubStats,
+} from "@/services/githubService";
+import {
+  fetchLeetCodeProfile,
+  LeetCodeProfileData,
+} from "@/services/leetcodeService";
 import { bioData } from "@/data/bio";
 
+function groupIntoWeeks(days: ContributionDay[]): ContributionDay[][] {
+  if (!days || days.length === 0) return [];
+  const weeks: ContributionDay[][] = [];
+  for (let i = 0; i < days.length; i += 7) {
+    weeks.push(days.slice(i, i + 7));
+  }
+  return weeks;
+}
+
+function getMonthLabels(weeks: ContributionDay[][]): { label: string; colIndex: number }[] {
+  const monthNames = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+  const labels: { label: string; colIndex: number }[] = [];
+  let lastMonth = -1;
+
+  weeks.forEach((week, colIndex) => {
+    const firstDay = week[0];
+    if (!firstDay?.date) return;
+    const month = new Date(`${firstDay.date}T00:00:00Z`).getUTCMonth();
+    if (month !== lastMonth) {
+      labels.push({ label: monthNames[month], colIndex });
+      lastMonth = month;
+    }
+  });
+
+  return labels;
+}
+
+function githubCellTone(level: number): string {
+  switch (level) {
+    case 4:
+      return "bg-[#39d353]";
+    case 3:
+      return "bg-[#26a641]";
+    case 2:
+      return "bg-[#006d32]";
+    case 1:
+      return "bg-[#0e4429]";
+    default:
+      return "bg-white/[0.05]";
+  }
+}
+
+function leetcodeCellTone(level: number): string {
+  switch (level) {
+    case 4:
+      return "bg-[#fde047]";
+    case 3:
+      return "bg-[#eab308]";
+    case 2:
+      return "bg-[#a16207]";
+    case 1:
+      return "bg-[#422006]";
+    default:
+      return "bg-white/[0.05]";
+  }
+}
+
 export default function ActivitySection() {
-    const [githubStats, setGithubStats] = useState<GithubStats | null>(null);
-    const [contributions, setContributions] = useState<ContributionDay[]>([]);
-    const [totalContributions, setTotalContributions] = useState<number>(428);
-    const [leetcodeStats, setLeetcodeStats] = useState<LeetCodeProfileData | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
+  const [githubStats, setGithubStats] = useState<GithubStats | null>(null);
+  const [contributions, setContributions] = useState<ContributionDay[]>([]);
+  const [totalContributions, setTotalContributions] = useState<number>(0);
+  const [ghLive, setGhLive] = useState<boolean>(false);
 
-    useEffect(() => {
-        let isMounted = true;
-        async function loadData() {
-            try {
-                const [ghContribs, ghStats, lcStats] = await Promise.all([
-                    fetchGithubContributions("SaiAmirthesh"),
-                    fetchGithubStats("SaiAmirthesh"),
-                    fetchLeetCodeProfile("SaiAmirthesh")
-                ]);
+  const [leetcodeStats, setLeetcodeStats] = useState<LeetCodeProfileData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [syncing, setSyncing] = useState<boolean>(false);
+  const [lastSynced, setLastSynced] = useState<string>("");
 
-                if (isMounted) {
-                    if (ghContribs && ghContribs.contributions.length > 0) {
-                        setContributions(ghContribs.contributions);
-                        setTotalContributions(ghContribs.total);
-                    }
-                    setGithubStats(ghStats);
-                    setLeetcodeStats(lcStats);
-                }
-            } catch (err) {
-                console.error("Failed to load activity data:", err);
-            } finally {
-                if (isMounted) setLoading(false);
-            }
-        }
+  const [hoveredGh, setHoveredGh] = useState<ContributionDay | null>(null);
+  const [hoveredLc, setHoveredLc] = useState<ContributionDay | null>(null);
 
-        loadData();
-        return () => { isMounted = false; };
-    }, []);
+  const loadLiveActivity = useCallback(async (isManual = false) => {
+    if (isManual) setSyncing(true);
+    try {
+      const [ghContribs, ghStats, lcStats] = await Promise.all([
+        fetchGithubContributions("SaiAmirthesh"),
+        fetchGithubStats("SaiAmirthesh"),
+        fetchLeetCodeProfile("SaiAmirthesh"),
+      ]);
 
-    // Group real contributions into weeks (columns of 7 days each)
-    const weeks = useMemo(() => {
-        if (!contributions || contributions.length === 0) return [];
-        const result: ContributionDay[][] = [];
-        for (let i = 0; i < contributions.length; i += 7) {
-            result.push(contributions.slice(i, i + 7));
-        }
-        return result;
-    }, [contributions]);
+      setContributions(ghContribs.contributions);
+      setTotalContributions(ghContribs.total);
+      setGhLive(ghContribs.isLive);
+      setGithubStats(ghStats);
+      setLeetcodeStats(lcStats);
+      setLastSynced(
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      );
+    } catch (err) {
+      console.error("Failed to sync activity:", err);
+    } finally {
+      setLoading(false);
+      setSyncing(false);
+    }
+  }, []);
 
-    const levelColor = (level: number) => {
-        switch (level) {
-            case 4:
-                return "bg-[#67e8f9] shadow-[0_0_8px_rgba(103,232,249,0.8)]"; // Max intensity (Bright Cyan)
-            case 3:
-                return "bg-[#06b6d4]"; // Cyan-500
-            case 2:
-                return "bg-[#0891b2]"; // Cyan-600
-            case 1:
-                return "bg-[#164e63]"; // Cyan-900
-            default:
-                return "bg-white/[0.04]"; // 0 commits
-        }
+  // Fetch fresh real-time data on every page load + re-sync if date rolls over or tab becomes visible on a new day
+  useEffect(() => {
+    let mounted = true;
+    let lastLoadedDate = new Date().toISOString().slice(0, 10);
+
+    if (mounted) {
+      loadLiveActivity(false);
+    }
+
+    const checkDailyRefresh = () => {
+      const today = new Date().toISOString().slice(0, 10);
+      if (today !== lastLoadedDate) {
+        lastLoadedDate = today;
+        loadLiveActivity(false);
+      }
     };
 
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const dailyInterval = setInterval(checkDailyRefresh, 60 * 60 * 1000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        checkDailyRefresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
-    return (
-        <section id="activity" className="py-28 px-6 md:px-12 bg-[#050505] relative overflow-hidden border-t border-white/5">
-            {/* Ambient Lighting */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-primary/10 rounded-full blur-[200px] pointer-events-none" />
+    return () => {
+      mounted = false;
+      clearInterval(dailyInterval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [loadLiveActivity]);
 
-            <div className="max-w-6xl mx-auto relative z-10">
-                {/* Section Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                    className="mb-14"
-                >
-                    
-                    <h2 className="text-4xl md:text-6xl font-bold tracking-tighter text-white/90">
-                        GitHub Heatmap & LeetCode.<br />
-                        <span className="text-white/40 font-light">Real-time open source and algorithmic metrics.</span>
-                    </h2>
-                </motion.div>
+  const ghWeeks = useMemo(() => groupIntoWeeks(contributions), [contributions]);
+  const ghMonths = useMemo(() => getMonthLabels(ghWeeks), [ghWeeks]);
 
-                {/* 1. REAL GITHUB HEATMAP (FULL-WIDTH HERO CARD) */}
-                <motion.div
-                    initial={{ opacity: 0, y: 25 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                    className="bg-[#0a0a0a] border border-white/10 rounded-3xl p-6 md:p-9 mb-8 backdrop-blur-md relative overflow-hidden shadow-2xl"
-                >
-                    {/* Header Row with Total Counts */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                        <div className="flex items-center gap-3.5">
-                            <div className="p-3 bg-primary/10 rounded-2xl text-primary border border-primary/20 shadow-[0_0_15px_rgba(103,232,249,0.2)]">
-                                <Github className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                    GitHub Contribution Heatmap
-                                    <span className="text-xs font-normal text-primary">(@SaiAmirthesh)</span>
-                                </h3>
-                                <p className="text-xs text-white/50 mt-0.5">
-                                    Live activity synced directly from GitHub profile
-                                </p>
-                            </div>
-                        </div>
+  const lcWeeks = useMemo(
+    () => groupIntoWeeks(leetcodeStats?.heatmap || []),
+    [leetcodeStats]
+  );
+  const lcMonths = useMemo(() => getMonthLabels(lcWeeks), [lcWeeks]);
 
-                        {/* Top Stats Counters */}
-                        <div className="flex items-center gap-4 bg-white/[0.03] border border-white/10 px-4 py-2 rounded-2xl">
-                            <div>
-                                <span className="text-[11px] text-white/40 block uppercase">Contributions</span>
-                                <span className="text-base font-bold text-primary">
-                                    {totalContributions}+
-                                </span>
-                            </div>
-                            <div className="w-[1px] h-7 bg-white/10" />
-                            <div>
-                                <span className="text-[11px] text-white/40 block uppercase">Repositories</span>
-                                <span className="text-base font-bold text-white">
-                                    {githubStats?.publicRepos || 27}
-                                </span>
-                            </div>
-                            <div className="w-[1px] h-7 bg-white/10" />
-                            <div>
-                                <span className="text-[11px] text-white/40 block uppercase">Followers</span>
-                                <span className="text-base font-bold text-white">
-                                    {githubStats?.followers || 15}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+  return (
+    <section
+      id="activity"
+      className="py-28 md:py-36 px-6 md:px-12 bg-[#060606] border-t border-white/[0.06]"
+    >
+      <div className="max-w-6xl mx-auto">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }}
+          className="mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+        >
+          <div>
+            <span className="text-[11px] font-mono tracking-[0.28em] text-white/40 uppercase block mb-3">
+              05 / Activity
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Live Heatmaps
+            </h2>
+          </div>
 
-                    {/* Month Labels & 52-Week Grid */}
-                    <div className="overflow-x-auto pb-3 scrollbar-thin scrollbar-thumb-white/10">
-                        <div className="min-w-[720px]">
-                            <div className="flex justify-between text-[11px] text-white/40 font-mono mb-2 px-1">
-                                {months.map((m) => (
-                                    <span key={m}>{m}</span>
-                                ))}
-                            </div>
+          <div className="flex items-center gap-4">
+            <span className="text-[10px] font-mono tracking-[0.18em] text-white/40 uppercase flex items-center gap-2">
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  ghLive || leetcodeStats?.isLive ? "bg-[#1DB954]" : "bg-white/30"
+                }`}
+              />
+              {lastSynced ? `Synced ${lastSynced}` : "Syncing live..."}
+            </span>
 
-                            {/* 52-Week Contribution Grid */}
-                            <div className="flex gap-[3.5px]">
-                                {weeks.map((week, wIdx) => (
-                                    <div key={wIdx} className="flex flex-col gap-[3.5px]">
-                                        {week.map((day, dIdx) => (
-                                            <div
-                                                key={dIdx}
-                                                onMouseEnter={() => setHoveredDay(day)}
-                                                onMouseLeave={() => setHoveredDay(null)}
-                                                className={`w-3.5 h-3.5 rounded-[2.5px] transition-all duration-150 cursor-pointer ${levelColor(
-                                                    day.level
-                                                )} hover:scale-125 hover:ring-2 hover:ring-primary`}
-                                            />
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+            <button
+              onClick={() => loadLiveActivity(true)}
+              disabled={syncing}
+              className="inline-flex items-center gap-1.5 text-[10px] font-mono tracking-[0.18em] uppercase text-white/60 hover:text-white border border-white/15 hover:border-white/40 px-3 py-1.5 rounded transition-colors disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3 h-3 ${syncing ? "animate-spin" : ""}`} />
+              <span>{syncing ? "Syncing" : "Refresh"}</span>
+            </button>
+          </div>
+        </motion.div>
 
-                    {/* Heatmap Footer with Scale & Tooltip Info */}
-                    <div className="mt-6 pt-5 border-t border-white/5 flex flex-wrap items-center justify-between gap-4 text-xs text-white/60">
-                        <div className="flex items-center gap-2">
-                            {hoveredDay ? (
-                                <span className="text-primary font-medium bg-primary/10 px-3 py-1 rounded-lg border border-primary/20">
-                                    {hoveredDay.count} contribution{hoveredDay.count === 1 ? "" : "s"} on {hoveredDay.date}
-                                </span>
-                            ) : (
-                                <span className="text-white/40">
-                                    Hover over any cell on the grid to inspect exact contribution counts
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                            <div className="flex items-center gap-1 text-[11px] text-white/40">
-                                <span>Less</span>
-                                <span className="w-2.5 h-2.5 rounded-[2px] bg-white/[0.04]" />
-                                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#164e63]" />
-                                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#0891b2]" />
-                                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#06b6d4]" />
-                                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#67e8f9]" />
-                                <span>More</span>
-                            </div>
-
-                            <a
-                                href={bioData.links.github}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-primary transition-colors text-xs font-medium"
-                            >
-                                <span>GitHub Profile</span>
-                                <ExternalLink className="w-3 h-3" />
-                            </a>
-                        </div>
-                    </div>
-                </motion.div>
-
-                {/* 2. LEETCODE & LINKEDIN 2-COLUMN GRID */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {/* LeetCode Card */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6, delay: 0.1 }}
-                        className="bg-[#0a0a0a] border border-white/10 hover:border-amber-500/40 rounded-3xl p-7 md:p-8 backdrop-blur-md transition-all duration-300 relative overflow-hidden"
-                    >
-                        <div className="flex items-center justify-between mb-6">
-                            <div className="flex items-center gap-3">
-                                <div className="p-3 bg-amber-500/10 text-amber-400 rounded-2xl border border-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
-                                    <Flame className="w-6 h-6" />
-                                </div>
-                                <div>
-                                    <h4 className="text-lg font-bold text-white">LeetCode</h4>
-                                    <p className="text-xs text-white/50">Problem Solving & Algorithms</p>
-                                </div>
-                            </div>
-                            <a
-                                href={bioData.links.leetcode}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 bg-amber-500/10 px-3 py-1.5 rounded-full border border-amber-500/30 transition-all"
-                            >
-                                <span>Profile</span>
-                                <ExternalLink className="w-3 h-3" />
-                            </a>
-                        </div>
-
-                        {/* Top Metrics Grid */}
-                        <div className="grid grid-cols-3 gap-3 mb-6">
-                            <div className="p-3.5 bg-white/[0.02] border border-white/5 rounded-2xl">
-                                <span className="text-[11px] text-white/40 block uppercase">Problems Solved</span>
-                                <span className="text-2xl font-bold text-white mt-1 block">
-                                    {leetcodeStats?.totalSolved || "140"}+
-                                </span>
-                            </div>
-                            <div className="p-3.5 bg-white/[0.02] border border-white/5 rounded-2xl">
-                                <span className="text-[11px] text-white/40 block uppercase">Contest Rating</span>
-                                <span className="text-2xl font-bold text-amber-400 mt-1 block">
-                                    {leetcodeStats?.contestRating || "1724"}
-                                </span>
-                            </div>
-                            <div className="p-3.5 bg-white/[0.02] border border-white/5 rounded-2xl">
-                                <span className="text-[11px] text-white/40 block uppercase">Percentile</span>
-                                <span className="text-2xl font-bold text-cyan-400 mt-1 block">
-                                    Top 14%
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Difficulty Breakdown */}
-                        <div className="space-y-3 mb-6 bg-white/[0.02] border border-white/5 p-4 rounded-2xl text-xs">
-                            <div className="flex items-center justify-between text-white/70">
-                                <span className="text-sky-400 font-medium">Easy ({leetcodeStats?.easySolved || 52})</span>
-                                <span className="text-amber-400 font-medium">Medium ({leetcodeStats?.mediumSolved || 76})</span>
-                                <span className="text-rose-400 font-medium">Hard ({leetcodeStats?.hardSolved || 12})</span>
-                            </div>
-                            <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden flex gap-1">
-                                <div className="h-full bg-sky-400 rounded-full" style={{ width: "37%" }} />
-                                <div className="h-full bg-amber-400 rounded-full" style={{ width: "54%" }} />
-                                <div className="h-full bg-rose-400 rounded-full" style={{ width: "9%" }} />
-                            </div>
-                        </div>
-
-                        {/* Focus Areas */}
-                        <div className="flex flex-wrap gap-2">
-                            {["Dynamic Programming", "Graphs & Trees", "Backtracking", "Two Pointers", "Binary Search"].map((tag) => (
-                                <span
-                                    key={tag}
-                                    className="text-xs px-3 py-1 rounded-full bg-white/5 text-white/70 border border-white/10 font-mono"
-                                >
-                                    {tag}
-                                </span>
-                            ))}
-                        </div>
-                    </motion.div>
-
-                    {/* LinkedIn & Professional Connect Card */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6, delay: 0.2 }}
-                        className="bg-gradient-to-br from-[#0a0a0a] via-[#0a0a0a] to-[#0c1e33] border border-sky-500/30 rounded-3xl p-7 md:p-8 backdrop-blur-md flex flex-col justify-between shadow-2xl relative overflow-hidden"
-                    >
-                        <div>
-                            <div className="flex items-center justify-between mb-6">
-                                <div className="flex items-center gap-3">
-                                    <div className="p-3 bg-sky-500/10 text-sky-400 rounded-2xl border border-sky-500/30 shadow-[0_0_15px_rgba(14,165,233,0.25)]">
-                                        <Linkedin className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <h4 className="text-lg font-bold text-white">Professional Network</h4>
-                                        <p className="text-xs text-white/50">LinkedIn & Industry Connections</p>
-                                    </div>
-                                </div>
-                                <span className="text-xs font-medium px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/30">
-                                    Open to Connect
-                                </span>
-                            </div>
-
-                            <p className="text-white/70 text-sm md:text-base font-light leading-relaxed mb-6">
-                                Connecting with software engineers, system architects, and technical recruiters. Feel free to reach out regarding internships, full-stack architectures, and distributed systems engineering.
-                            </p>
-
-                            <div className="space-y-3 mb-8 text-xs md:text-sm text-white/75 font-light">
-                                <div className="flex items-center gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />
-                                    <span>Incoming Software Engineering Intern @ Cisco (2026)</span>
-                                </div>
-                                <div className="flex items-center gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />
-                                    <span>Completed Software Development Internship @ Hubino</span>
-                                </div>
-                                <div className="flex items-center gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />
-                                    <span>B.Tech CSE (AI & Robotics) @ VIT · CGPA 9.44</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <a
-                            href={bioData.links.linkedin}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 w-full py-4 bg-sky-500 hover:bg-sky-400 text-white font-semibold text-sm rounded-2xl transition-all shadow-[0_0_20px_rgba(14,165,233,0.4)]"
-                        >
-                            <span>Connect with Sai Amirthesh on LinkedIn</span>
-                            <ArrowUpRight className="w-4 h-4" />
-                        </a>
-                    </motion.div>
+        <div className="space-y-8">
+          {/* 1. GITHUB REAL-TIME HEATMAP */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.5 }}
+            className="bg-[#0a0a0a] border border-white/[0.09] rounded-2xl p-6 sm:p-8"
+          >
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
+              <div className="flex items-center gap-3">
+                <Github className="w-5 h-5 text-white" />
+                <div>
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-white">
+                    GitHub Contributions
+                  </h3>
+                  <p className="text-xs font-mono text-white/40">
+                    @SaiAmirthesh · Real-time last 12 months
+                  </p>
                 </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 text-xs font-mono">
+                <div>
+                  <span className="text-white/40 block text-[10px] uppercase">
+                    Contributions
+                  </span>
+                  <span className="text-base font-bold text-white">
+                    {loading ? "—" : totalContributions}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-white/40 block text-[10px] uppercase">
+                    Repositories
+                  </span>
+                  <span className="text-base font-bold text-white">
+                    {githubStats?.publicRepos ?? "—"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-white/40 block text-[10px] uppercase">
+                    Followers
+                  </span>
+                  <span className="text-base font-bold text-white">
+                    {githubStats?.followers ?? "—"}
+                  </span>
+                </div>
+                <a
+                  href={bioData.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-white/60 hover:text-white transition-colors"
+                >
+                  <span>Profile</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
             </div>
-        </section>
-    );
+
+            {/* Heatmap Grid */}
+            <div className="overflow-x-auto pb-2">
+              <div className="min-w-[720px]">
+                {/* Month labels */}
+                <div className="relative h-4 mb-2 text-[10px] font-mono text-white/35">
+                  {ghMonths.map((m, idx) => (
+                    <span
+                      key={`${m.label}-${idx}`}
+                      style={{ left: `${(m.colIndex / Math.max(ghWeeks.length, 1)) * 100}%` }}
+                      className="absolute top-0"
+                    >
+                      {m.label}
+                    </span>
+                  ))}
+                </div>
+
+                {ghWeeks.length > 0 ? (
+                  <div className="flex gap-[3px]">
+                    {ghWeeks.map((week, wIdx) => (
+                      <div key={wIdx} className="flex flex-col gap-[3px] flex-1">
+                        {week.map((day) => (
+                          <div
+                            key={day.date}
+                            onMouseEnter={() => setHoveredGh(day)}
+                            onMouseLeave={() => setHoveredGh(null)}
+                            className={`aspect-square w-full min-w-[10px] rounded-[2px] transition-transform duration-100 hover:scale-125 hover:ring-1 hover:ring-[#39d353] ${githubCellTone(
+                              day.level
+                            )}`}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="h-28 flex items-center justify-center text-xs font-mono text-white/35 border border-dashed border-white/10 rounded-lg">
+                    {loading ? "Loading live GitHub contributions..." : "GitHub contribution grid unavailable offline."}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer & Hover Inspection */}
+            <div className="mt-5 pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-white/45">
+              <span>
+                {hoveredGh
+                  ? `${hoveredGh.count} contribution${hoveredGh.count === 1 ? "" : "s"} on ${hoveredGh.date}`
+                  : "Hover any cell to inspect daily GitHub commits"}
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px]">Less</span>
+                {[0, 1, 2, 3, 4].map((lvl) => (
+                  <span
+                    key={lvl}
+                    className={`w-2.5 h-2.5 rounded-[2px] ${githubCellTone(lvl)}`}
+                  />
+                ))}
+                <span className="text-[10px]">More</span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* 2. LEETCODE REAL-TIME HEATMAP */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.5, delay: 0.08 }}
+            className="bg-[#0a0a0a] border border-white/[0.09] rounded-2xl p-6 sm:p-8"
+          >
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
+              <div className="flex items-center gap-3">
+                <Code2 className="w-5 h-5 text-white" />
+                <div>
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-white">
+                    LeetCode Submissions
+                  </h3>
+                  <p className="text-xs font-mono text-white/40">
+                    @SaiAmirthesh · Live submission calendar &amp; contest stats
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 text-xs font-mono">
+                <div>
+                  <span className="text-white/40 block text-[10px] uppercase">
+                    Solved
+                  </span>
+                  <span className="text-base font-bold text-white">
+                    {leetcodeStats?.totalSolved ?? "—"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-white/40 block text-[10px] uppercase">
+                    E / M / H
+                  </span>
+                  <span className="text-sm font-medium text-white/80">
+                    {leetcodeStats
+                      ? `${leetcodeStats.easySolved} / ${leetcodeStats.mediumSolved} / ${leetcodeStats.hardSolved}`
+                      : "—"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-white/40 block text-[10px] uppercase">
+                    Rating
+                  </span>
+                  <span className="text-base font-bold text-white">
+                    {leetcodeStats?.contestRating ?? "—"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-white/40 block text-[10px] uppercase">
+                    Active Days
+                  </span>
+                  <span className="text-base font-bold text-white">
+                    {leetcodeStats?.totalActiveDays ?? "—"}
+                  </span>
+                </div>
+                <a
+                  href={bioData.links.leetcode}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-white/60 hover:text-white transition-colors"
+                >
+                  <span>Profile</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            {/* Heatmap Grid */}
+            <div className="overflow-x-auto pb-2">
+              <div className="min-w-[720px]">
+                <div className="relative h-4 mb-2 text-[10px] font-mono text-white/35">
+                  {lcMonths.map((m, idx) => (
+                    <span
+                      key={`${m.label}-${idx}`}
+                      style={{ left: `${(m.colIndex / Math.max(lcWeeks.length, 1)) * 100}%` }}
+                      className="absolute top-0"
+                    >
+                      {m.label}
+                    </span>
+                  ))}
+                </div>
+
+                {lcWeeks.length > 0 ? (
+                  <div className="flex gap-[3px]">
+                    {lcWeeks.map((week, wIdx) => (
+                      <div key={wIdx} className="flex flex-col gap-[3px] flex-1">
+                        {week.map((day) => (
+                          <div
+                            key={day.date}
+                            onMouseEnter={() => setHoveredLc(day)}
+                            onMouseLeave={() => setHoveredLc(null)}
+                            className={`aspect-square w-full min-w-[10px] rounded-[2px] transition-transform duration-100 hover:scale-125 hover:ring-1 hover:ring-[#fde047] ${leetcodeCellTone(
+                              day.level
+                            )}`}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="h-28 flex items-center justify-center text-xs font-mono text-white/35 border border-dashed border-white/10 rounded-lg">
+                    Loading live LeetCode submission calendar...
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer & Hover Inspection */}
+            <div className="mt-5 pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-white/45">
+              <span>
+                {hoveredLc
+                  ? `${hoveredLc.count} submission${hoveredLc.count === 1 ? "" : "s"} on ${hoveredLc.date}`
+                  : leetcodeStats
+                  ? `${leetcodeStats.totalSubmissionsLastYear} submissions in the past year · Streak: ${leetcodeStats.currentStreak}d`
+                  : "Hover any cell to inspect daily LeetCode submissions"}
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px]">Less</span>
+                {[0, 1, 2, 3, 4].map((lvl) => (
+                  <span
+                    key={lvl}
+                    className={`w-2.5 h-2.5 rounded-[2px] ${leetcodeCellTone(lvl)}`}
+                  />
+                ))}
+                <span className="text-[10px]">More</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
 }

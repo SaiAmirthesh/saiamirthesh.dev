@@ -1,15 +1,30 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import SmoothScrolling from "@/components/ui/SmoothScrolling";
+import ScrollProgress from "@/components/ui/ScrollProgress";
 
-
-const InterFont = Inter({
+const inter = Inter({
   subsets: ["latin"],
+  variable: "--font-inter",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  weight: ["400", "500", "600", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Sai Amirthesh",
-  description: "Computer Science student specializing in backend systems, distributed architectures, Java/Spring Boot, Python, and applied AI.",
+  title: "Sai Amirthesh — Software Engineer",
+  description:
+    "Minimalist portfolio of Sai Amirthesh — Computer Science & AI student at VIT engineering backend systems, distributed architectures, and applied AI.",
   icons: {
     icon: [
       { url: "/logo.svg", type: "image/svg+xml" },
@@ -20,23 +35,19 @@ export const metadata: Metadata = {
   },
 };
 
-import SmoothScrolling from "@/components/ui/SmoothScrolling";
-import ScrollProgress from "@/components/ui/ScrollProgress";
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body
-        className={`${InterFont.className} antialiased bg-[#050505] text-white/90 selection:bg-primary/30 selection:text-white min-h-screen`}
-      >
+    <html
+      lang="en"
+      className={`dark ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="font-sans antialiased bg-[#060606] text-white selection:bg-white selection:text-black min-h-screen">
         <ScrollProgress />
-        <SmoothScrolling>
-          {children}
-        </SmoothScrolling>
+        <SmoothScrolling>{children}</SmoothScrolling>
       </body>
     </html>
   );

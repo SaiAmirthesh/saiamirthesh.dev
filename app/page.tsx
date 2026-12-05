@@ -1,5 +1,5 @@
 import Header from "@/components/landingPage/Header";
-import IbuiltthisScroll from "@/components/landingPage/IbuiltthisScroll";
+import HeroSection from "@/components/landingPage/HeroSection";
 import AboutSection from "@/components/portfolio/AboutSection";
 import ExperienceSection from "@/components/portfolio/ExperienceSection";
 import ProjectsSection from "@/components/portfolio/ProjectsSection";
@@ -7,11 +7,11 @@ import SkillsSection from "@/components/portfolio/SkillsSection";
 import ActivitySection from "@/components/portfolio/ActivitySection";
 import Contact from "@/components/landingPage/Contact";
 
-export default async function Home() {
+export default function Home() {
   return (
-    <main className="w-full bg-[#050505] text-white">
+    <main className="w-full bg-[#060606] text-white">
       <Header />
-      <IbuiltthisScroll />
+      <HeroSection />
       <AboutSection />
       <ExperienceSection />
       <ProjectsSection />
