@@ -22,8 +22,7 @@ function FootAlignedKnight({
   facing?: "left" | "right";
   scale?: number;
 }) {
-  // Both 400x450 GIFs have measured transparent bottom padding (125px idle, 130px dash).
-  // Mounting both stacked with opacity toggle avoids any frame flicker and keeps feet locked at y=0.
+  // Instant cut (no opacity fade) between standing and running sprites, feet locked at y=0.
   return (
     <div
       className="relative w-28 h-32 sm:w-32 sm:h-36 overflow-hidden pointer-events-none select-none"
@@ -32,29 +31,27 @@ function FootAlignedKnight({
         transformOrigin: "bottom center",
       }}
     >
-      {/* Standing / Idle Sprite (bbox y: 160..324, centerX: 0.468, bottomPad: 125/450) */}
-      <img
-        src={getAssetPath(
-          "/gifs/little_ghost_sprite_idle_gif_by_neoabyssalblue_dhwndv1.gif"
-        )}
-        alt="Hollow Knight Standing Sprite"
-        style={{ bottom: "-68px", left: "calc(50% + 7px)" }}
-        className={`absolute -translate-x-1/2 w-[220px] h-[247px] max-w-none pixelated drop-shadow-[0_0_22px_rgba(219,234,254,0.55)] transition-opacity duration-75 ${
-          isRunning ? "opacity-0" : "opacity-100"
-        }`}
-      />
-
-      {/* Running / Dash Sprite (bbox y: 160..319, centerX: 0.505, bottomPad: 130/450) */}
-      <img
-        src={getAssetPath(
-          "/gifs/hk_ghost_dash_jus_sprite_2025_by_neoabyssalblue_dkse9yb.gif"
-        )}
-        alt="Hollow Knight Running Sprite"
-        style={{ bottom: "-71px", left: "calc(50% - 1px)" }}
-        className={`absolute -translate-x-1/2 w-[220px] h-[247px] max-w-none pixelated drop-shadow-[0_0_26px_rgba(219,234,254,0.75)] transition-opacity duration-75 ${
-          isRunning ? "opacity-100" : "opacity-0"
-        }`}
-      />
+      {isRunning ? (
+        <img
+          key="knight-running"
+          src={getAssetPath(
+            "/gifs/hk_ghost_dash_jus_sprite_2025_by_neoabyssalblue_dkse9yb.gif"
+          )}
+          alt="Hollow Knight Running Sprite"
+          style={{ bottom: "-71px", left: "calc(50% - 1px)" }}
+          className="absolute -translate-x-1/2 w-[220px] h-[247px] max-w-none pixelated drop-shadow-[0_0_26px_rgba(219,234,254,0.75)]"
+        />
+      ) : (
+        <img
+          key="knight-standing"
+          src={getAssetPath(
+            "/gifs/little_ghost_sprite_idle_gif_by_neoabyssalblue_dhwndv1.gif"
+          )}
+          alt="Hollow Knight Standing Sprite"
+          style={{ bottom: "-68px", left: "calc(50% + 7px)" }}
+          className="absolute -translate-x-1/2 w-[220px] h-[247px] max-w-none pixelated drop-shadow-[0_0_22px_rgba(219,234,254,0.55)]"
+        />
+      )}
     </div>
   );
 }
@@ -82,8 +79,10 @@ export default function HeroSection() {
     const onScroll = () => {
       const currentY = window.scrollY;
       const delta = currentY - lastScrollY.current;
+      lastScrollY.current = currentY;
 
-      if (Math.abs(delta) > 0.5) {
+      // Ignore sub-2px Lenis ease-out coasting so sprite cuts to standing immediately
+      if (Math.abs(delta) >= 2) {
         setIsScrolling(true);
         setScrollFacing(delta > 0 ? "right" : "left");
 
@@ -92,9 +91,9 @@ export default function HeroSection() {
         }
         scrollIdleTimer.current = setTimeout(() => {
           setIsScrolling(false);
-        }, 150);
-
-        lastScrollY.current = currentY;
+        }, 70);
+      } else {
+        setIsScrolling(false);
       }
     };
 
