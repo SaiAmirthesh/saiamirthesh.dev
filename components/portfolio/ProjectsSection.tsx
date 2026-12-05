@@ -133,7 +133,7 @@ export default function ProjectsSection() {
         </motion.div>
 
         {/* Synchronized Transition Container */}
-        <div className="min-h-[500px]">
+        <div className="min-h-[360px] lg:min-h-[500px]">
           <AnimatePresence mode="wait">
             {!selectedProject ? (
               /* Default Grid: All 4 Vertical Split Cards */
@@ -227,7 +227,7 @@ export default function ProjectsSection() {
                   exit={{ opacity: 0, x: -12 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                   aria-label={`Close ${selectedProject.name}`}
-                  className="relative w-full lg:w-[280px] xl:w-[300px] shrink-0 h-[380px] lg:h-[500px] text-left overflow-hidden border border-[#f2efe9]/80 shadow-[0_0_32px_rgba(219,234,254,0.16)] group focus:outline-none"
+                  className="relative w-full lg:w-[280px] xl:w-[300px] shrink-0 h-[280px] sm:h-[340px] lg:h-[500px] text-left overflow-hidden border border-[#f2efe9]/80 shadow-[0_0_32px_rgba(219,234,254,0.16)] group focus:outline-none"
                 >
                   <img
                     src={getAssetPath(selectedProject.coverImage)}

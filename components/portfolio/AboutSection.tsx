@@ -10,7 +10,7 @@ function LifebloodTopFlourish() {
   return (
     <svg
       viewBox="0 0 460 32"
-      className="w-72 sm:w-[420px] h-8 text-[#f2efe9]/90"
+      className="w-64 max-w-full sm:w-[420px] h-8 text-[#f2efe9]/90"
       fill="none"
       aria-hidden="true"
     >

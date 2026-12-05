@@ -565,28 +565,28 @@ export default function SkillsSection() {
                   <button
                     type="button"
                     onClick={() => moveCursor(-1, 0)}
-                    className="px-2 py-1 border border-[#e8e4dc]/20 hover:border-[#f2efe9] hover:text-[#f2efe9] transition-colors"
+                    className="min-w-[34px] min-h-[34px] px-2.5 py-1.5 border border-[#e8e4dc]/20 hover:border-[#f2efe9] hover:text-[#f2efe9] active:bg-white/10 transition-colors"
                   >
                     W
                   </button>
                   <button
                     type="button"
                     onClick={() => moveCursor(0, -1)}
-                    className="px-2 py-1 border border-[#e8e4dc]/20 hover:border-[#f2efe9] hover:text-[#f2efe9] transition-colors"
+                    className="min-w-[34px] min-h-[34px] px-2.5 py-1.5 border border-[#e8e4dc]/20 hover:border-[#f2efe9] hover:text-[#f2efe9] active:bg-white/10 transition-colors"
                   >
                     A
                   </button>
                   <button
                     type="button"
                     onClick={() => moveCursor(1, 0)}
-                    className="px-2 py-1 border border-[#e8e4dc]/20 hover:border-[#f2efe9] hover:text-[#f2efe9] transition-colors"
+                    className="min-w-[34px] min-h-[34px] px-2.5 py-1.5 border border-[#e8e4dc]/20 hover:border-[#f2efe9] hover:text-[#f2efe9] active:bg-white/10 transition-colors"
                   >
                     S
                   </button>
                   <button
                     type="button"
                     onClick={() => moveCursor(0, 1)}
-                    className="px-2 py-1 border border-[#e8e4dc]/20 hover:border-[#f2efe9] hover:text-[#f2efe9] transition-colors"
+                    className="min-w-[34px] min-h-[34px] px-2.5 py-1.5 border border-[#e8e4dc]/20 hover:border-[#f2efe9] hover:text-[#f2efe9] active:bg-white/10 transition-colors"
                   >
                     D
                   </button>
@@ -596,13 +596,13 @@ export default function SkillsSection() {
                 </div>
 
                 <span className="uppercase tracking-wider">
-                  [ E ] or Double-Click to Equip
+                  [ E ] or Tap Equip
                 </span>
               </div>
             </div>
 
-            {/* Right Side: Selected Charm Inspection Panel */}
-            <div className="lg:col-span-5 lg:border-l lg:border-[#e8e4dc]/15 lg:pl-8 flex flex-col justify-between min-h-[380px] lg:sticky lg:top-28">
+            {/* Right Side (Top on Phone/iPad): Selected Charm Inspection Panel */}
+            <div className="order-first lg:order-last lg:col-span-5 lg:border-l lg:border-[#e8e4dc]/15 lg:pl-8 pb-6 mb-2 border-b border-[#e8e4dc]/15 lg:border-b-0 lg:pb-0 lg:mb-0 flex flex-col justify-between min-h-[300px] lg:min-h-[380px] lg:sticky lg:top-28">
               <motion.div
                 key={activeSkill.id}
                 initial={{ opacity: 0.35, y: 4 }}

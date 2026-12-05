@@ -288,7 +288,8 @@ export default function ActivitySection() {
                           <div
                             key={day.date}
                             onMouseEnter={() => setHoveredGh(day)}
-                            className={`aspect-square w-full min-w-[10px] rounded-[2px] hover:ring-1 hover:ring-[#39d353] ${githubCellTone(
+                            onClick={() => setHoveredGh(day)}
+                            className={`aspect-square w-full min-w-[10px] rounded-[2px] cursor-pointer hover:ring-1 hover:ring-[#39d353] ${githubCellTone(
                               day.level
                             )}`}
                           />
@@ -419,7 +420,8 @@ export default function ActivitySection() {
                           <div
                             key={day.date}
                             onMouseEnter={() => setHoveredLc(day)}
-                            className={`aspect-square w-full min-w-[10px] rounded-[2px] hover:ring-1 hover:ring-[#fde047] ${leetcodeCellTone(
+                            onClick={() => setHoveredLc(day)}
+                            className={`aspect-square w-full min-w-[10px] rounded-[2px] cursor-pointer hover:ring-1 hover:ring-[#fde047] ${leetcodeCellTone(
                               day.level
                             )}`}
                           />

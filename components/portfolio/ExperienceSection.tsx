@@ -131,7 +131,7 @@ export default function ExperienceSection() {
                   whileHover={{ y: -4 }}
                   transition={{ duration: 0.2 }}
                   aria-expanded={isSelected}
-                  className="relative h-[380px] sm:h-[420px] text-left group focus:outline-none overflow-visible"
+                  className="relative h-[320px] sm:h-[380px] lg:h-[420px] text-left group focus:outline-none overflow-visible"
                 >
                   {/* Side diamond selection pointers */}
                   <span
@@ -239,7 +239,7 @@ export default function ExperienceSection() {
           </div>
 
           {/* Right 6 columns: Description Box when clicked, else "Click to view experience" */}
-          <div className="lg:col-span-6 relative min-h-[380px] sm:h-[420px]">
+          <div className="lg:col-span-6 relative min-h-[260px] lg:h-[420px]">
             <AnimatePresence mode="wait">
               {selectedExp ? (
                 <motion.div

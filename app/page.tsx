@@ -9,7 +9,7 @@ import Contact from "@/components/landingPage/Contact";
 
 export default function Home() {
   return (
-    <main className="w-full bg-transparent text-[#f2efe9]">
+    <main className="w-full overflow-x-clip bg-transparent text-[#f2efe9]">
       <Header />
       <HeroSection />
       <AboutSection />

@@ -45,12 +45,12 @@ export default function Header() {
           </Link>
 
           {/* Minimalist Top-Right Navigation */}
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-7">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
-                className="text-[10px] font-medium tracking-[0.22em] text-white/45 hover:text-white transition-colors duration-200 uppercase"
+                className="text-[10px] font-medium tracking-[0.16em] lg:tracking-[0.22em] text-white/50 hover:text-white transition-colors duration-200 uppercase"
               >
                 {link.name}
               </Link>
@@ -58,7 +58,7 @@ export default function Header() {
             <a
               href={getAssetPath("/Sai_Resume.pdf")}
               download="Sai_Amirthesh_Resume.pdf"
-              className="text-[10px] font-medium tracking-[0.22em] text-white/80 hover:text-white border border-white/15 hover:border-white/40 px-3 py-1.5 transition-all duration-200 uppercase"
+              className="text-[10px] font-medium tracking-[0.16em] lg:tracking-[0.22em] text-white/85 hover:text-white border border-white/15 hover:border-white/40 px-2.5 lg:px-3 py-1.5 transition-all duration-200 uppercase shrink-0"
             >
               RESUME
             </a>
@@ -90,7 +90,7 @@ export default function Header() {
                 key={link.name}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="text-xs font-medium tracking-[0.22em] text-white/70 hover:text-white py-1 uppercase"
+                className="text-xs font-medium tracking-[0.22em] text-white/75 hover:text-white py-2 uppercase"
               >
                 {link.name}
               </Link>

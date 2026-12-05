@@ -142,7 +142,7 @@ export default function HeroSection() {
     <section
       ref={sectionRef}
       id="hero"
-      className="relative min-h-screen w-full bg-transparent flex flex-col justify-center items-center px-6 md:px-12 overflow-hidden select-none"
+      className="relative min-h-[100svh] w-full bg-transparent flex flex-col justify-center items-center px-5 sm:px-8 md:px-12 pb-16 sm:pb-0 overflow-hidden select-none"
     >
       {/* Center Composition (2-line name in Trajan + interactive perched sprite) */}
       <motion.div
@@ -212,7 +212,7 @@ export default function HeroSection() {
           </motion.div>
         </div>
 
-        <h1 className="font-display font-bold uppercase text-[#f2efe9] leading-[0.92] tracking-[0.03em] text-[clamp(3rem,10vw,7.75rem)] drop-shadow-[0_10px_36px_rgba(0,0,0,0.9)]">
+        <h1 className="font-display font-bold uppercase text-[#f2efe9] leading-[0.94] tracking-[0.02em] sm:tracking-[0.03em] text-[clamp(2.15rem,9.2vw,7.75rem)] drop-shadow-[0_10px_36px_rgba(0,0,0,0.9)]">
           <span className="block">SAI</span>
           <span className="block">AMIRTHESH</span>
         </h1>
@@ -232,7 +232,7 @@ export default function HeroSection() {
       {/* Scroll-Based Ground Track & Sprite (Standing when still, Running when scrolling) */}
       <motion.div
         style={{ opacity: runnerOpacity }}
-        className="absolute bottom-8 left-14 right-14 sm:left-24 sm:right-24 max-w-5xl mx-auto z-10 pointer-events-none"
+        className="absolute bottom-7 sm:bottom-8 left-16 right-16 sm:left-24 sm:right-24 max-w-5xl mx-auto z-10 pointer-events-none"
       >
         {/* Ground Hairline Ledge */}
         <div className="w-full h-px bg-gradient-to-r from-transparent via-[#e8e4dc]/35 to-transparent" />
@@ -246,7 +246,7 @@ export default function HeroSection() {
           transition={{ duration: 0.55, ease: "easeOut" }}
           aria-label="Scroll Knight Sprite"
           title="Scroll to run · Click to jump"
-          className="absolute bottom-0 -translate-x-1/2 pointer-events-auto cursor-pointer focus:outline-none"
+          className="absolute bottom-0 -translate-x-1/2 pointer-events-auto cursor-pointer focus:outline-none origin-bottom scale-[0.78] sm:scale-100"
         >
           <FootAlignedKnight
             isRunning={isScrolling || ledgeJumping}

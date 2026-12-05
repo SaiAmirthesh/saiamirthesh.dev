@@ -75,7 +75,7 @@ export default function Contact() {
                 <div className="flex items-center gap-3">
                   <a
                     href={`mailto:${bioData.links.email}`}
-                    className="text-white/85 hover:text-white transition-colors"
+                    className="text-white/85 hover:text-white transition-colors break-all"
                   >
                     {bioData.links.email}
                   </a>
@@ -192,7 +192,7 @@ export default function Contact() {
         {/* Bottom Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] font-mono text-white/35">
           <p>© {new Date().getFullYear()} Sai Amirthesh</p>
-          <div className="flex items-center gap-6 uppercase tracking-[0.18em] text-[10px]">
+          <div className="flex flex-wrap justify-center items-center gap-5 sm:gap-6 uppercase tracking-[0.18em] text-[10px]">
             <a href="#academics" className="hover:text-white transition-colors">
               Academics
             </a>
