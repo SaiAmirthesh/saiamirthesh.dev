@@ -35,7 +35,7 @@ export default function Contact() {
   return (
     <footer
       id="contact"
-      className="bg-[#060606] pt-28 pb-12 px-6 md:px-12 border-t border-white/[0.06]"
+      className="bg-transparent pt-28 pb-12 px-6 md:px-12 border-t border-[#e8e4dc]/[0.08]"
     >
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 pb-20 border-b border-white/[0.08]">
@@ -139,7 +139,7 @@ export default function Contact() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-7 bg-[#0a0a0a] border border-white/[0.08] p-7 sm:p-10"
+            className="lg:col-span-7 bg-[#080a0e]/82 backdrop-blur-md border border-[#e8e4dc]/12 p-7 sm:p-10"
           >
             <h3 className="font-display text-lg font-bold tracking-wider uppercase text-white mb-8">
               Contact Form

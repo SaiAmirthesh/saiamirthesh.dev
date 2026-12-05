@@ -8,6 +8,7 @@ export interface Project {
   year: string;
   duration: string;
   album: string;
+  coverImage: string;
   technologies: string[];
   features?: string[];
   focus?: string[];
@@ -31,6 +32,7 @@ export const projectsData: Project[] = [
     year: "2026",
     duration: "03:48",
     album: "Fintech & Ledger Systems",
+    coverImage: "/images/split1.jpg",
     technologies: [
       "Java 25",
       "Spring Boot 4",
@@ -69,6 +71,7 @@ export const projectsData: Project[] = [
     year: "2026",
     duration: "03:24",
     album: "Cloud & Object Infrastructure",
+    coverImage: "/images/split2.jpg",
     technologies: ["Java", "Spring Boot", "PostgreSQL", "MinIO", "JWT", "Docker"],
     features: [
       "S3-compatible object storage via MinIO cluster",
@@ -99,6 +102,7 @@ export const projectsData: Project[] = [
     year: "2026",
     duration: "04:12",
     album: "Enterprise & RBAC Platforms",
+    coverImage: "/images/split3.jpg",
     technologies: [
       "Java",
       "Spring Boot",
@@ -139,6 +143,7 @@ export const projectsData: Project[] = [
     year: "2026",
     duration: "02:58",
     album: "Autonomous Dispatch & AI",
+    coverImage: "/images/split4.jpg",
     technologies: [
       "TypeScript",
       "React",

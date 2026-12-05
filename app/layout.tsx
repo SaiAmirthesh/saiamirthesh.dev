@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Cinzel, EB_Garamond, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScrolling from "@/components/ui/SmoothScrolling";
 import ScrollProgress from "@/components/ui/ScrollProgress";
+import HollowKnightBackdrop from "@/components/ui/HollowKnightBackdrop";
 
-const inter = Inter({
+// Webfont fallbacks closely matching Trajan (Primary) and Perpetua (Secondary)
+const cinzel = Cinzel({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-cinzel",
+  weight: ["400", "500", "600", "700"],
 });
 
-const spaceGrotesk = Space_Grotesk({
+const ebGaramond = EB_Garamond({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  variable: "--font-eb-garamond",
   weight: ["400", "500", "600", "700"],
 });
 
@@ -24,7 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Sai Amirthesh — Software Engineer",
   description:
-    "Minimalist portfolio of Sai Amirthesh — Computer Science & AI student at VIT engineering backend systems, distributed architectures, and applied AI.",
+    "Minimalist Hollow Knight themed portfolio of Sai Amirthesh — Computer Science & AI student at VIT engineering backend systems, distributed architectures, and applied AI.",
   icons: {
     icon: [
       { url: "/logo.svg", type: "image/svg+xml" },
@@ -43,11 +46,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${cinzel.variable} ${ebGaramond.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="font-sans antialiased bg-[#060606] text-white selection:bg-white selection:text-black min-h-screen">
+      <body className="font-sans antialiased bg-[#050608] text-[#f2efe9] selection:bg-[#f2efe9] selection:text-[#050608] min-h-screen relative">
+        <HollowKnightBackdrop />
         <ScrollProgress />
-        <SmoothScrolling>{children}</SmoothScrolling>
+        <SmoothScrolling>
+          <div className="relative z-10">{children}</div>
+        </SmoothScrolling>
       </body>
     </html>
   );

@@ -161,7 +161,7 @@ export default function ActivitySection() {
   return (
     <section
       id="activity"
-      className="py-28 md:py-36 px-6 md:px-12 bg-[#060606] border-t border-white/[0.06]"
+      className="py-28 md:py-36 px-6 md:px-12 bg-transparent border-t border-[#e8e4dc]/[0.08]"
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
@@ -208,8 +208,8 @@ export default function ActivitySection() {
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5 }}
-            className="bg-[#0a0a0a] border border-white/[0.09] rounded-2xl p-6 sm:p-8"
+            transition={{ duration: 0.45 }}
+            className="bg-[#07090d]/92 border border-[#e8e4dc]/14 rounded-2xl p-6 sm:p-8"
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
               <div className="flex items-center gap-3">
@@ -262,8 +262,8 @@ export default function ActivitySection() {
             </div>
 
             {/* Heatmap Grid */}
-            <div className="overflow-x-auto pb-2">
-              <div className="min-w-[720px]">
+            <div className="overflow-x-auto overscroll-x-contain pb-2">
+              <div className="min-w-[720px] [contain:layout_paint]">
                 {/* Month labels */}
                 <div className="relative h-4 mb-2 text-[10px] font-mono text-white/35">
                   {ghMonths.map((m, idx) => (
@@ -278,15 +278,17 @@ export default function ActivitySection() {
                 </div>
 
                 {ghWeeks.length > 0 ? (
-                  <div className="flex gap-[3px]">
+                  <div
+                    className="flex gap-[3px]"
+                    onMouseLeave={() => setHoveredGh(null)}
+                  >
                     {ghWeeks.map((week, wIdx) => (
                       <div key={wIdx} className="flex flex-col gap-[3px] flex-1">
                         {week.map((day) => (
                           <div
                             key={day.date}
                             onMouseEnter={() => setHoveredGh(day)}
-                            onMouseLeave={() => setHoveredGh(null)}
-                            className={`aspect-square w-full min-w-[10px] rounded-[2px] transition-transform duration-100 hover:scale-125 hover:ring-1 hover:ring-[#39d353] ${githubCellTone(
+                            className={`aspect-square w-full min-w-[10px] rounded-[2px] hover:ring-1 hover:ring-[#39d353] ${githubCellTone(
                               day.level
                             )}`}
                           />
@@ -328,8 +330,8 @@ export default function ActivitySection() {
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5, delay: 0.08 }}
-            className="bg-[#0a0a0a] border border-white/[0.09] rounded-2xl p-6 sm:p-8"
+            transition={{ duration: 0.45, delay: 0.06 }}
+            className="bg-[#07090d]/92 border border-[#e8e4dc]/14 rounded-2xl p-6 sm:p-8"
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
               <div className="flex items-center gap-3">
@@ -392,8 +394,8 @@ export default function ActivitySection() {
             </div>
 
             {/* Heatmap Grid */}
-            <div className="overflow-x-auto pb-2">
-              <div className="min-w-[720px]">
+            <div className="overflow-x-auto overscroll-x-contain pb-2">
+              <div className="min-w-[720px] [contain:layout_paint]">
                 <div className="relative h-4 mb-2 text-[10px] font-mono text-white/35">
                   {lcMonths.map((m, idx) => (
                     <span
@@ -407,15 +409,17 @@ export default function ActivitySection() {
                 </div>
 
                 {lcWeeks.length > 0 ? (
-                  <div className="flex gap-[3px]">
+                  <div
+                    className="flex gap-[3px]"
+                    onMouseLeave={() => setHoveredLc(null)}
+                  >
                     {lcWeeks.map((week, wIdx) => (
                       <div key={wIdx} className="flex flex-col gap-[3px] flex-1">
                         {week.map((day) => (
                           <div
                             key={day.date}
                             onMouseEnter={() => setHoveredLc(day)}
-                            onMouseLeave={() => setHoveredLc(null)}
-                            className={`aspect-square w-full min-w-[10px] rounded-[2px] transition-transform duration-100 hover:scale-125 hover:ring-1 hover:ring-[#fde047] ${leetcodeCellTone(
+                            className={`aspect-square w-full min-w-[10px] rounded-[2px] hover:ring-1 hover:ring-[#fde047] ${leetcodeCellTone(
                               day.level
                             )}`}
                           />

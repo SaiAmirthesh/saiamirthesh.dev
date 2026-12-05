@@ -3,21 +3,31 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
-export default function SmoothScrolling({ children }: { children: React.ReactNode }) {
-    useEffect(() => {
-        const lenis = new Lenis();
+export default function SmoothScrolling({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    const lenis = new Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+    });
 
-        function raf(time: number) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
+    let rafId = 0;
+    function raf(time: number) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
 
-        requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
-        return () => {
-            lenis.destroy();
-        };
-    }, []);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
-    return <>{children}</>;
+  return <>{children}</>;
 }
