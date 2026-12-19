@@ -4,7 +4,7 @@
 
   *A quiet, Hollow Knight–inspired archive of systems, projects, and craft.*
 
-  [Visit Portfolio](https://saiamirthesh.github.io/ibuiltthis/) · [GitHub](https://github.com/SaiAmirthesh) · [LinkedIn](https://linkedin.com/in/sai-amirthesh) · [LeetCode](https://leetcode.com/u/SaiAmirthesh/)
+  [Visit Portfolio](https://saiamirthesh.vercel.app) · [GitHub](https://github.com/SaiAmirthesh) · [LinkedIn](https://linkedin.com/in/sai-amirthesh) · [LeetCode](https://leetcode.com/u/SaiAmirthesh/)
 
 </div>
 
